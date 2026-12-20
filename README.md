@@ -1,6 +1,6 @@
 # k-opt-routing
 
-K1673 · 路径优化 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1673 · 路径优化 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 非负权有向图 Dijkstra 最短路径路由规划器，拒绝负权边并在目标不可达时返回不可达诊断。
 
@@ -11,7 +11,7 @@ K1673 · 路径优化 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import opt_routing;`：
 
 ```sh
-k add kense-labs/k-opt-routing --version "^0.1.0"
+k add kense-labs/k-opt-routing --version "^0.1.1"
 k lock
 k audit
 ```
