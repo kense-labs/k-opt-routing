@@ -11,5 +11,14 @@ fn main() {
     let bad = opt_routing::plan_routes(dis[..], 2, 0, 1);
     assert(!bad.ok && bad.rc == 3);
     assert(opt_routing::routing_diagnostic(bad.rc) == "destination unreachable");
+
+    let b1 = opt_routing::plan_routes(g[..], 0, 0, 0);
+    assert(!b1.ok && b1.rc == 1);
+    let neg_g = [0, -1, 0, 0];
+    let b2 = opt_routing::plan_routes(neg_g[..], 2, 0, 1);
+    assert(!b2.ok && b2.rc == 2);
+    assert(opt_routing::routing_diagnostic(0) == "ok");
+    assert(opt_routing::routing_diagnostic(1) == "invalid node count or endpoints");
+    assert(opt_routing::routing_diagnostic(2) == "negative edge weight unsupported");
     print("E2E OK");
 }
