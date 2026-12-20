@@ -1,4 +1,4 @@
-namespace core;
+namespace opt_routing_core;
 
 import std;
 

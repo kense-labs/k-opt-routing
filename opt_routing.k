@@ -1,7 +1,7 @@
 namespace opt_routing;
 
 import std;
-import .internal.core;
+import .internal.opt_routing_core;
 
 struct RoutePlan {
     ok:       bool = false,
@@ -31,7 +31,7 @@ fn plan_routes(adj: const i64[:], n: i64, src: i64, dst: i64) -> RoutePlan {
     var vis:  bool[6] = [false; 6];
     dist[src] = 0;
     for step in 0..n {
-        let u = core::pick_nearest(dist[..], vis[..], n);
+        let u = opt_routing_core::pick_nearest(dist[..], vis[..], n);
         if u == -1 || dist[u] >= inf { break; }
         vis[u] = true;
         for v in 0..n {
