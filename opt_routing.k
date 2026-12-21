@@ -10,7 +10,7 @@ struct RoutePlan {
     hops:     i64  = 0,
 }
 
-fn routing_diagnostic(rc: i64) -> const u8[:] {
+inline fn routing_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid node count or endpoints"; }
     if rc == 2 { return "negative edge weight unsupported"; }
@@ -18,32 +18,41 @@ fn routing_diagnostic(rc: i64) -> const u8[:] {
 }
 
 // adj[u*n + v] == 0 means no edge (for u != v); positive means edge weight
-fn plan_routes(adj: const i64[:], n: i64, src: i64, dst: i64) -> RoutePlan {
+inline fn plan_routes(adj: const i64[:], n: i64, src: i64, dst: i64) -> RoutePlan {
     if n < 1 || n > 6 || adj.len != n * n || src < 0 || src >= n || dst < 0 || dst >= n {
         return RoutePlan { ok: false, rc: 1, .. };
     }
+    var am: i64[64] = [0; 64];
     for i in 0..adj.len {
-        if adj[i] < 0 { return RoutePlan { ok: false, rc: 2, .. }; }
+        let w = adj[i];
+        if w < 0 { return RoutePlan { ok: false, rc: 2, .. }; }
+        am[i & 63] = w;
     }
     let inf: i64 = 1000000000;
-    var dist: i64[6]  = [1000000000; 6];
-    var hops: i64[6]  = [0; 6];
-    var vis:  bool[6] = [false; 6];
-    dist[src] = 0;
+    var dist: i64[8]  = [1000000000; 8];
+    var hops: i64[8]  = [0; 8];
+    var vis:  bool[8] = [false; 8];
+    dist[src & 7] = 0;
     for step in 0..n {
-        let u = opt_routing_core::pick_nearest(dist[..], vis[..], n);
-        if u == -1 || dist[u] >= inf { break; }
-        vis[u] = true;
+        let u = opt_routing_core::pick_nearest(dist, vis, n);
+        if u == -1 || dist[u & 7] >= inf { break; }
+        let ui = u & 7;
+        vis[ui] = true;
+        if ui == dst { break; }
+        let du = dist[ui];
+        let hu = hops[ui] + 1;
+        let un = ui * n;
         for v in 0..n {
-            let w = adj[u * n + v];
-            if w > 0 && dist[u] + w < dist[v] {
-                dist[v] = dist[u] + w;
-                hops[v] = hops[u] + 1;
+            let vi = v & 7;
+            let w = am[(un + vi) & 63];
+            if w > 0 && du + w < dist[vi] {
+                dist[vi] = du + w;
+                hops[vi] = hu;
             }
         }
     }
     if dist[dst] >= 1000000000 {
         return RoutePlan { ok: false, rc: 3, .. };
     }
-    return RoutePlan { ok: true, rc: 0, distance: dist[dst], hops: hops[dst] };
+    return RoutePlan { ok: true, rc: 0, distance: dist[dst & 7], hops: hops[dst & 7] };
 }
